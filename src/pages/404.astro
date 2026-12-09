@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/url';
+import { ui } from '../i18n/ui';
+
+const t = ui.cs;
+---
+
+<Base lang="cs" title={t.meta.notFoundTitle} description={t.notFound.text} path="404/" altPath="en/">
+  <div class="page">
+    <section class="not-found">
+      <h1>{t.notFound.title}</h1>
+      <p>{t.notFound.text}</p>
+      <a class="btn btn-primary" href={href('')}>{t.notFound.back}</a>
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactForm from './ContactForm.astro';
+import { href } from '../lib/url';
+import { ui, homePath, type Lang } from '../i18n/ui';
+import { projects, projectPath } from '../data/projects';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const path = homePath(lang);
+const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
+---
+
+<Base lang={lang} title={t.meta.title} description={t.meta.description} path={path} altPath={altPath}>
+  <div class="page">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <p class="hero-role">{t.hero.role}</p>
+        <h1 id="hero-title">{t.hero.title}</h1>
+        <p class="hero-lead">{t.hero.text}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#kontakt">{t.hero.ctaContact}</a>
+          <a class="link-underline" href="#projekty">{t.hero.ctaProjects}</a>
+        </div>
+      </div>
+      <div class="monogram" aria-hidden="true">FL</div>
+    </section>
+
+    <section id="sluzby" aria-labelledby="services-title">
+      <h2 class="label" id="services-title">{t.services.title}</h2>
+      <ul class="rows">
+        {t.services.items.map((item) => (
+          <li>
+            <span class="name">{item.name}</span>
+            <span class="desc">{item.text}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="projekty" aria-labelledby="projects-title">
+      <h2 class="label" id="projects-title">{t.projects.title}</h2>
+      <ul class="project-list">
+        {projects.map((project) => (
+          <li>
+            <a class="project-card" href={href(projectPath(lang, project))}>
+              <span class="thumb" aria-hidden="true">{t.projects.preview}</span>
+              <div class="body">
+                <h3>{project.name[lang]}</h3>
+                <p>{project.summary[lang]}</p>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="postup" aria-labelledby="process-title">
+      <h2 class="label" id="process-title">{t.process.title}</h2>
+      <ol class="steps">
+        {t.process.items.map((step, index) => (
+          <li>
+            <span class="step-num" aria-hidden="true">{index + 1}</span>
+            <div>
+              <h3>{step.name}</h3>
+              <p>{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="o-mne" class="about" aria-labelledby="about-title">
+      <div class="avatar" aria-hidden="true">{t.about.photo}</div>
+      <div class="text">
+        <h2 class="label" id="about-title">{t.about.title}</h2>
+        <p>{t.about.text}</p>
+      </div>
+    </section>
+
+    <section id="kontakt" aria-labelledby="contact-title">
+      <div class="contact-head">
+        <h2 class="label" id="contact-title">{t.contact.title}</h2>
+        <p class="lead">{t.contact.lead}</p>
+        <p class="note">{t.contact.availability}</p>
+      </div>
+      <ContactForm lang={lang} />
+    </section>
+  </div>
+</Base>

@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/url';
+import { ui, homePath, type Lang } from '../i18n/ui';
+import { projectPath, type Project } from '../data/projects';
+
+interface Props {
+  lang: Lang;
+  project: Project;
+}
+
+const { lang, project } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === 'cs' ? 'en' : 'cs';
+const path = projectPath(lang, project);
+const altPath = projectPath(other, project);
+const title = `${project.name[lang]}: ${t.siteName}`;
+---
+
+<Base lang={lang} title={title} description={project.summary[lang]} path={path} altPath={altPath}>
+  <article class="page">
+    <a class="back" href={`${href(homePath(lang))}#projekty`}>← {t.project.back}</a>
+
+    <header class="project-head">
+      <h1>{project.name[lang]}</h1>
+      <p>{project.summary[lang]}</p>
+      {project.url && (
+        <p>
+          <a class="link-underline" href={project.url} rel="noopener">{t.project.visit}</a>
+        </p>
+      )}
+    </header>
+
+    <div class="cover" aria-hidden="true">{t.projects.preview}</div>
+
+    <div class="project-body">
+      {t.project.sections.map((section) => (
+        <section>
+          <h2>{section.title}</h2>
+          <p>{section.text}</p>
+        </section>
+      ))}
+    </div>
+  </article>
+</Base>

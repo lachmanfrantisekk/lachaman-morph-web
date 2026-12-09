@@ -1,0 +1,54 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Uses the lockfile when there is one, otherwise falls back to a plain install.
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      # Repository variables (Settings > Secrets and variables > Actions > Variables):
+      #   SITE_URL        e.g. https://frantiseklachman.com   (default: the github.io preview)
+      #   BASE_PATH       / on the custom domain               (default: /lachaman-morph-web)
+      #   PUBLIC_NOINDEX  set to false at launch               (default: true, keeps search engines out)
+      - name: Build
+        run: npm run build
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://lachmanfrantisekk.github.io' }}
+          BASE_PATH: ${{ vars.BASE_PATH || '/lachaman-morph-web' }}
+          PUBLIC_NOINDEX: ${{ vars.PUBLIC_NOINDEX || 'true' }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
