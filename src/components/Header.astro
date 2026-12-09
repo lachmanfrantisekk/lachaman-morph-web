@@ -1,0 +1,40 @@
+---
+import { href } from '../lib/url';
+import { ui, homePath, type Lang } from '../i18n/ui';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  lang: Lang;
+  /** Path of the current page, e.g. "" or "en/" */
+  path: string;
+  /** Path of the same page in the other language */
+  altPath: string;
+}
+
+const { lang, path, altPath } = Astro.props;
+const t = ui[lang];
+const home = href(homePath(lang));
+const csPath = lang === 'cs' ? path : altPath;
+const enPath = lang === 'en' ? path : altPath;
+---
+
+<header class="site-header">
+  <a class="brand" href={home}>{t.siteName}</a>
+
+  <nav class="site-nav" aria-label={t.a11y.nav}>
+    <ul>
+      <li><a href={`${home}#sluzby`}>{t.nav.services}</a></li>
+      <li><a href={`${home}#projekty`}>{t.nav.projects}</a></li>
+      <li><a href={`${home}#o-mne`}>{t.nav.about}</a></li>
+      <li><a href={`${home}#kontakt`}>{t.nav.contact}</a></li>
+    </ul>
+  </nav>
+
+  <div class="controls">
+    <div class="lang" role="group" aria-label={t.a11y.language}>
+      <a href={href(csPath)} lang="cs" hreflang="cs" aria-current={lang === 'cs' ? 'page' : undefined}>CZ</a>
+      <a href={href(enPath)} lang="en" hreflang="en" aria-current={lang === 'en' ? 'page' : undefined}>EN</a>
+    </div>
+    <ThemeToggle label={t.a11y.theme} />
+  </div>
+</header>

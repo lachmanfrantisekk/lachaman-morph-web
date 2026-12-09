@@ -1,0 +1,78 @@
+---
+import '@fontsource-variable/manrope';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { href, absolute } from '../lib/url';
+import { ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Path of this page, e.g. "" or "en/" or "projekty/projekt-1/" */
+  path: string;
+  /** Path of the same page in the other language */
+  altPath: string;
+}
+
+const { lang, title, description, path, altPath } = Astro.props;
+const t = ui[lang];
+
+const canonical = absolute(path);
+const csUrl = absolute(lang === 'cs' ? path : altPath);
+const enUrl = absolute(lang === 'en' ? path : altPath);
+const otherLocale = lang === 'cs' ? 'en_US' : 'cs_CZ';
+
+// Search engines stay out until PUBLIC_NOINDEX is set to "false" at launch (see README).
+const noindex = import.meta.env.PUBLIC_NOINDEX !== 'false';
+---
+
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="cs" href={csUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={csUrl} />
+
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#f3f5f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a1628" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t.siteName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={t.ogLocale} />
+    <meta property="og:locale:alternate" content={otherLocale} />
+    <meta name="twitter:card" content="summary" />
+
+    <!-- Applies a saved light/dark choice before the page paints, so there is no flash. -->
+    <script is:inline>
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t.a11y.skip}</a>
+    <div class="wrap">
+      <Header lang={lang} path={path} altPath={altPath} />
+      <main id="main">
+        <slot />
+      </main>
+      <Footer lang={lang} />
+    </div>
+  </body>
+</html>

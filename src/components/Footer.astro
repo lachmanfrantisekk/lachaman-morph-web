@@ -1,0 +1,19 @@
+---
+import { ui, contactEmail, githubUrl, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <p>© {year} {t.footer.rights}</p>
+  <ul>
+    <li><a href={`mailto:${contactEmail}`}>{contactEmail}</a></li>
+    <li><a href={githubUrl} rel="noopener">GitHub</a></li>
+  </ul>
+</footer>
