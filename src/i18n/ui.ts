@@ -96,7 +96,6 @@ const cs = {
     copy: 'Zkopírovat',
     copied: 'Zkopírováno',
     vcard: 'Uložit kontakt',
-    time: 'U mě je teď',
     topicPrefix: 'Mám zájem o službu: ',
   },
   form: {
@@ -105,6 +104,7 @@ const cs = {
     message: 'Zpráva',
     send: 'Odeslat',
     sending: 'Odesílám…',
+    sent: 'Odesláno',
     ok: 'Díky, zpráva je odeslána. Ozvu se vám.',
     error: 'Odeslání se nepovedlo. Napište mi prosím přímo na',
   },
@@ -227,7 +227,6 @@ const en: Dict = {
     copy: 'Copy',
     copied: 'Copied',
     vcard: 'Save contact',
-    time: 'My local time is',
     topicPrefix: "I'm interested in: ",
   },
   form: {
@@ -236,6 +235,7 @@ const en: Dict = {
     message: 'Message',
     send: 'Send',
     sending: 'Sending…',
+    sent: 'Sent',
     ok: 'Thanks, your message has been sent. I will get back to you.',
     error: 'Sending failed. Please email me directly at',
   },

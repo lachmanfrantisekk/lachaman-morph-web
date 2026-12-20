@@ -17,6 +17,7 @@ const f = ui[lang].form;
   action="/api/contact"
   data-contact-form
   data-sending={f.sending}
+  data-sent={f.sent}
   data-ok={f.ok}
   data-error={f.error}
   data-email={contactEmail}
@@ -60,9 +61,16 @@ const f = ui[lang].form;
       event.preventDefault();
       if (!status || !button) return;
 
+      const label = button.dataset.label ?? button.textContent ?? '';
+      button.dataset.label = label;
       button.disabled = true;
+      button.classList.remove('is-done');
+      button.classList.add('is-loading');
+      button.textContent = form.dataset.sending ?? '';
+      form.setAttribute('aria-busy', 'true');
       status.className = 'form-status';
-      status.textContent = form.dataset.sending ?? '';
+      status.textContent = '';
+      let sentOk = false;
 
       try {
         const response = await fetch(form.action, {
@@ -72,6 +80,7 @@ const f = ui[lang].form;
         });
         if (!response.ok) throw new Error(String(response.status));
         form.reset();
+        sentOk = true;
         status.textContent = form.dataset.ok ?? '';
       } catch {
         const email = form.dataset.email ?? '';
@@ -82,7 +91,20 @@ const f = ui[lang].form;
         status.textContent = `${form.dataset.error ?? ''} `;
         status.append(link, '.');
       } finally {
-        button.disabled = false;
+        form.removeAttribute('aria-busy');
+        button.classList.remove('is-loading');
+        if (sentOk) {
+          button.classList.add('is-done');
+          button.textContent = `✓ ${form.dataset.sent ?? ''}`;
+          setTimeout(() => {
+            button.classList.remove('is-done');
+            button.textContent = label;
+            button.disabled = false;
+          }, 3000);
+        } else {
+          button.textContent = label;
+          button.disabled = false;
+        }
       }
     });
   }

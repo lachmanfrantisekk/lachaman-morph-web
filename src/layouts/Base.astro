@@ -14,9 +14,11 @@ interface Props {
   path: string;
   /** Path of the same page in the other language */
   altPath: string;
+  /** Plays the short loading intro (home page only, once per session) */
+  intro?: boolean;
 }
 
-const { lang, title, description, path, altPath } = Astro.props;
+const { lang, title, description, path, altPath, intro = false } = Astro.props;
 const t = ui[lang];
 
 const canonical = absolute(path);
@@ -56,6 +58,16 @@ const noindex = import.meta.env.PUBLIC_NOINDEX !== 'false';
     <meta name="twitter:card" content="summary" />
 
     <!-- Applies a saved light/dark choice before the page paints, so there is no flash. -->
+    {intro && (
+      <script is:inline>
+        try {
+          if (!sessionStorage.getItem('intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('intro');
+            sessionStorage.setItem('intro', '1');
+          }
+        } catch (e) {}
+      </script>
+    )}
     <script is:inline>
       document.documentElement.classList.add('js');
       try {
@@ -67,6 +79,15 @@ const noindex = import.meta.env.PUBLIC_NOINDEX !== 'false';
     </script>
   </head>
   <body>
+    {intro && (
+      <div class="intro-screen" aria-hidden="true">
+        <div class="intro-mark">
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100"></circle></svg>
+          <span>FL</span>
+        </div>
+      </div>
+    )}
+    <div class="progress" aria-hidden="true"></div>
     <a class="skip-link" href="#main">{t.a11y.skip}</a>
     <div class="wrap">
       <Header lang={lang} path={path} altPath={altPath} />

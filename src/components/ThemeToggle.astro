@@ -31,6 +31,9 @@ const { label } = Astro.props;
 
   button?.addEventListener('click', () => {
     const next = isDark() ? 'light' : 'dark';
+    // Fade the colours instead of switching them abruptly
+    root.classList.add('theme-fade');
+    setTimeout(() => root.classList.remove('theme-fade'), 500);
     root.dataset.theme = next;
     try {
       localStorage.setItem('theme', next);

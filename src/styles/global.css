@@ -7,6 +7,8 @@
   --ai: #ffffff;
   --ln: #d5dbe5;
   --lb: #7a8ca6;
+  --mist1: rgba(31, 78, 140, 0.07);
+  --mist2: rgba(120, 160, 210, 0.12);
   --shd: #d0d7e2;
   --shl: #ffffff;
   --sho: 8px 8px 16px #d0d7e2, -8px -8px 16px #ffffff;
@@ -29,6 +31,8 @@
     --ai: #0a1628;
     --ln: #25354f;
     --lb: #5b7094;
+    --mist1: rgba(70, 110, 180, 0.2);
+    --mist2: rgba(40, 80, 150, 0.22);
     --shd: #040b16;
     --shl: #12233e;
     --sho: 8px 8px 16px #040b16, -8px -8px 16px #12233e;
@@ -46,6 +50,8 @@
   --ai: #0a1628;
   --ln: #25354f;
   --lb: #5b7094;
+  --mist1: rgba(70, 110, 180, 0.2);
+  --mist2: rgba(40, 80, 150, 0.22);
   --shd: #040b16;
   --shl: #12233e;
   --sho: 8px 8px 16px #040b16, -8px -8px 16px #12233e;
@@ -233,11 +239,16 @@ textarea {
     top: 0;
     z-index: 5;
     padding-block: 0.5rem;
-    background: var(--bg);
-    transition: box-shadow 0.2s ease;
+    transition:
+      background-color 0.2s ease,
+      box-shadow 0.2s ease;
   }
 
+  /* Frosted glass only once content scrolls underneath */
   .site-header.is-stuck {
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
     box-shadow: 0 1px 0 var(--ln);
   }
 
@@ -339,10 +350,46 @@ textarea {
   background: var(--ac);
   color: var(--ai);
   box-shadow: var(--shs);
+  transition:
+    transform 0.2s ease-out,
+    box-shadow 0.15s ease,
+    filter 0.2s ease;
 }
 
-.btn[disabled] {
-  opacity: 0.6;
+.btn-primary:active {
+  box-shadow: var(--shi);
+  filter: brightness(0.94);
+}
+
+@media (hover: hover) {
+  .btn-primary:hover {
+    filter: brightness(1.08);
+  }
+}
+
+.btn.is-loading::before {
+  content: '';
+  width: 1em;
+  height: 1em;
+  margin-right: 0.6rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.btn.is-done {
+  opacity: 1;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.btn[disabled]:not(.is-done) {
+  opacity: 0.75;
   cursor: progress;
 }
 
@@ -413,10 +460,18 @@ textarea {
     calc(var(--dx, 1) * var(--r)) calc(var(--dy, 1) * var(--r)) calc(var(--r) * 2) var(--shd),
     calc(var(--dx, 1) * var(--r) * -1) calc(var(--dy, 1) * var(--r) * -1) calc(var(--r) * 2) var(--shl);
   transition: box-shadow 0.15s ease-out;
+  cursor: pointer;
+  user-select: none;
   font-size: 1.5625rem;
   font-weight: 800;
   letter-spacing: -0.04em;
   color: var(--ac);
+}
+
+@media (hover: hover) {
+  .monogram:active {
+    --r: 3px;
+  }
 }
 
 @media (max-width: 34rem) {
@@ -719,10 +774,6 @@ textarea {
   text-underline-offset: 0.25em;
 }
 
-.localtime {
-  color: var(--mu);
-}
-
 .copy {
   min-height: 36px;
   padding: 0 0.875rem;
@@ -781,6 +832,14 @@ textarea {
 
 .field input {
   height: 48px;
+}
+
+.field span {
+  transition: color 0.2s ease;
+}
+
+.field:focus-within span {
+  color: var(--ac);
 }
 
 .field input:focus,
@@ -943,6 +1002,162 @@ textarea {
   .js [data-reveal] {
     opacity: 1;
     transform: none;
+    transition: none;
+  }
+}
+
+/* Slowly drifting navy mist behind everything */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -15%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 38% at 18% 14%, var(--mist1), transparent 70%),
+    radial-gradient(38% 34% at 86% 72%, var(--mist2), transparent 70%);
+  animation: drift 50s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.08);
+  }
+}
+
+/* Reading progress */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  height: 2px;
+  background: var(--ac);
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+/* Colour fade when switching light and dark */
+.theme-fade,
+.theme-fade *,
+.theme-fade *::before,
+.theme-fade *::after {
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease !important;
+}
+
+/* Loading intro: first visit of a session, driven by CSS only so it can never get stuck */
+.intro-screen {
+  display: none;
+}
+
+html.intro .intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  animation: intro-out 0.5s ease 1.2s forwards;
+}
+
+.intro-mark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 999px;
+  box-shadow: var(--sho);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--ac);
+}
+
+.intro-mark svg {
+  position: absolute;
+  inset: -0.75rem;
+  width: calc(100% + 1.5rem);
+  height: calc(100% + 1.5rem);
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: var(--ac);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.intro-mark circle {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: ring 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.1s forwards;
+}
+
+@keyframes ring {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Hero text rises in, one line after another */
+.js .hero-text > * {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+.js.intro .hero-text > * {
+  animation-delay: calc(1.15s + var(--i, 0) * 90ms);
+}
+
+.hero-text > :nth-child(2) {
+  --i: 1;
+}
+
+.hero-text > :nth-child(3) {
+  --i: 2;
+}
+
+.hero-text > :nth-child(4) {
+  --i: 3;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .js .hero-text > *,
+  .intro-screen {
+    animation: none !important;
+  }
+
+  .intro-screen {
+    display: none !important;
+  }
+
+  .progress {
     transition: none;
   }
 }
