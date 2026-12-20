@@ -97,6 +97,7 @@ const cs = {
     copied: 'Zkopírováno',
     vcard: 'Uložit kontakt',
     time: 'U mě je teď',
+    topicPrefix: 'Mám zájem o službu: ',
   },
   form: {
     name: 'Jméno',
@@ -227,6 +228,7 @@ const en: Dict = {
     copied: 'Copied',
     vcard: 'Save contact',
     time: 'My local time is',
+    topicPrefix: "I'm interested in: ",
   },
   form: {
     name: 'Name',
