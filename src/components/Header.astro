@@ -38,3 +38,13 @@ const enPath = lang === 'en' ? path : altPath;
     <ThemeToggle label={t.a11y.theme} />
   </div>
 </header>
+
+<script>
+  // Adds a hairline under the sticky header once the page has scrolled
+  const header = document.querySelector('.site-header');
+  if (header) {
+    const update = () => header.classList.toggle('is-stuck', window.scrollY > 8);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+</script>

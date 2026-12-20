@@ -30,19 +30,22 @@ const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
       <div class="monogram" aria-hidden="true">FL</div>
     </section>
 
-    <section id="sluzby" aria-labelledby="services-title">
+    <section id="sluzby" data-reveal aria-labelledby="services-title">
       <h2 class="label" id="services-title">{t.services.title}</h2>
       <ul class="rows">
         {t.services.items.map((item) => (
           <li>
-            <span class="name">{item.name}</span>
-            <span class="desc">{item.text}</span>
+            <a class="row" href="#kontakt" data-topic={item.name}>
+              <span class="name">{item.name}</span>
+              <span class="desc">{item.text}</span>
+              <span class="go" aria-hidden="true">→</span>
+            </a>
           </li>
         ))}
       </ul>
     </section>
 
-    <section id="projekty" aria-labelledby="projects-title">
+    <section id="projekty" data-reveal aria-labelledby="projects-title">
       <h2 class="label" id="projects-title">{t.projects.title}</h2>
       <ul class="project-list">
         {projects.map((project) => (
@@ -60,7 +63,7 @@ const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
       </ul>
     </section>
 
-    <section id="postup" aria-labelledby="process-title">
+    <section id="postup" data-reveal aria-labelledby="process-title">
       <h2 class="label" id="process-title">{t.process.title}</h2>
       <ol class="steps">
         {t.process.items.map((step, index) => (
@@ -76,7 +79,7 @@ const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
       </ol>
     </section>
 
-    <section id="o-mne" class="about" aria-labelledby="about-title">
+    <section id="o-mne" class="about" data-reveal aria-labelledby="about-title">
       <h2 class="label" id="about-title">{t.about.title}</h2>
       <div class="about-main">
         <div class="about-body">
@@ -94,11 +97,13 @@ const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
       </div>
     </section>
 
-    <section id="kontakt" aria-labelledby="contact-title">
+    <section id="kontakt" data-reveal aria-labelledby="contact-title">
       <div class="contact-head">
         <h2 class="label" id="contact-title">{t.contact.title}</h2>
         <p class="lead">{t.contact.lead}</p>
         <p class="note">{t.contact.availability}</p>
+      </div>
+      <div class="contact-main" data-topic-prefix={t.contact.topicPrefix}>
         <ul class="direct">
           <li>
             <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
@@ -107,8 +112,8 @@ const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
           <li><a href={href('frantisek-lachman.vcf')} download>{t.contact.vcard}</a></li>
           <li class="localtime" data-localtime data-label={t.contact.time} hidden></li>
         </ul>
+        <ContactForm lang={lang} />
       </div>
-      <ContactForm lang={lang} />
     </section>
   </div>
 </Base>
@@ -146,4 +151,94 @@ const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
       }
     });
   });
+
+  // Sections fade in once as they scroll into view
+  const revealItems = document.querySelectorAll<HTMLElement>('[data-reveal]');
+  if ('IntersectionObserver' in window) {
+    const reveal = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            reveal.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+    );
+    revealItems.forEach((el) => reveal.observe(el));
+  } else {
+    revealItems.forEach((el) => el.classList.add('is-in'));
+  }
+
+  // Marks the nav link of the section currently in view: the last section whose
+  // top has passed 30% of the screen (none while the hero is showing)
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.site-nav a'));
+  const navSections = navLinks
+    .map((a) => ({ link: a, section: document.getElementById(new URL(a.href).hash.slice(1)) }))
+    .filter((item): item is { link: HTMLAnchorElement; section: HTMLElement } => item.section !== null);
+  if (navSections.length > 0) {
+    let waiting = false;
+    const markCurrent = () => {
+      waiting = false;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      let current: HTMLAnchorElement | null = null;
+      navSections.forEach(({ link, section }) => {
+        if (section.getBoundingClientRect().top <= window.innerHeight * 0.3) current = link;
+      });
+      if (atBottom) current = navSections[navSections.length - 1].link;
+      navLinks.forEach((a) => {
+        if (a === current) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    const onScroll = () => {
+      if (!waiting) {
+        waiting = true;
+        requestAnimationFrame(markCurrent);
+      }
+    };
+    markCurrent();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+  }
+
+  // Clicking a service pre-fills the message with that topic
+  const topicPrefix = document.querySelector<HTMLElement>('[data-topic-prefix]')?.dataset.topicPrefix ?? '';
+  const messageField = document.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+  if (messageField) {
+    messageField.addEventListener('input', () => delete messageField.dataset.prefilled);
+    document.querySelectorAll<HTMLElement>('[data-topic]').forEach((row) => {
+      row.addEventListener('click', () => {
+        if (messageField.value.trim() === '' || messageField.dataset.prefilled === '1') {
+          messageField.value = `${topicPrefix}${(row.dataset.topic ?? '').toLowerCase()}. `;
+          messageField.dataset.prefilled = '1';
+        }
+        if (window.matchMedia('(hover: hover)').matches) {
+          setTimeout(() => {
+            messageField.focus({ preventScroll: true });
+            messageField.setSelectionRange(messageField.value.length, messageField.value.length);
+          }, 600);
+        }
+      });
+    });
+  }
+
+  // The soft shadow of the hero disc follows the cursor, like a light source
+  const disc = document.querySelector<HTMLElement>('.monogram');
+  const canHover = window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches;
+  if (disc && canHover) {
+    window.addEventListener(
+      'pointermove',
+      (event) => {
+        const box = disc.getBoundingClientRect();
+        const vx = event.clientX - (box.left + box.width / 2);
+        const vy = event.clientY - (box.top + box.height / 2);
+        const length = Math.max(Math.hypot(vx, vy), 1);
+        disc.style.setProperty('--dx', String(-vx / length));
+        disc.style.setProperty('--dy', String(-vy / length));
+      },
+      { passive: true },
+    );
+  }
 </script>
