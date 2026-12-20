@@ -55,34 +55,48 @@ const cs = {
   },
   process: {
     title: 'Jak pracuji',
+    gives: 'Dostanete:',
     items: [
       {
         name: 'Úvodní rozhovor',
         text: 'Zjistíme, co potřebujete, a jestli si sedneme. Je to nezávazné.',
+        gives: 'Shrnutí zadání a návrh dalšího postupu.',
       },
       {
         name: 'Návrh',
         text: 'Nejdřív ukážu strukturu a vzhled, teprve potom začnu programovat.',
+        gives: 'Návrh vzhledu ke schválení.',
       },
       {
         name: 'Stavba',
         text: 'Průběžně vám ukazuji, co je hotové, ať se nic nedozvíte až na konci.',
+        gives: 'Odkaz na rozpracovaný web, který si můžete proklikat.',
       },
       {
         name: 'Spuštění a péče',
         text: 'Web nasadím a po spuštění zůstanu po ruce na drobné úpravy.',
+        gives: 'Hotový web na vaší vlastní doméně.',
       },
     ],
   },
   about: {
     title: 'O mně',
     photo: 'foto',
+    facts: [
+      { label: 'Jazyky', value: 'česky, anglicky' },
+      { label: 'Technologie', value: 'Astro, TypeScript, Cloudflare' },
+      { label: 'Odpovídám', value: '[například: do 2 pracovních dnů]' },
+    ],
     text: '[Dvě nebo tři věty vlastními slovy: co vás k webům přivedlo, co vás na nich baví a s jakými lidmi pracujete nejraději.]',
   },
   contact: {
     title: 'Kontakt',
     lead: 'Popište, co potřebujete, a já se vám ozvu.',
     availability: '[Například: Nové projekty přijímám od ledna.]',
+    copy: 'Zkopírovat',
+    copied: 'Zkopírováno',
+    vcard: 'Uložit kontakt',
+    time: 'U mě je teď',
   },
   form: {
     name: 'Jméno',
@@ -122,6 +136,7 @@ const cs = {
   },
   footer: {
     rights: 'František Lachman',
+    top: 'Nahoru',
   },
 };
 
@@ -170,34 +185,48 @@ const en: Dict = {
   },
   process: {
     title: 'How I work',
+    gives: 'You get:',
     items: [
       {
         name: 'Intro conversation',
         text: 'We find out what you need and whether we are a good fit. No commitment.',
+        gives: 'A short summary of the brief and the next steps.',
       },
       {
         name: 'Design',
         text: 'I show you the structure and look first, and only then start coding.',
+        gives: 'A design for you to approve.',
       },
       {
         name: 'Build',
         text: 'I show you progress along the way, so nothing comes as a surprise at the end.',
+        gives: 'A link to the work in progress that you can click through.',
       },
       {
         name: 'Launch and care',
         text: 'I deploy the site and stay around for small changes after launch.',
+        gives: 'A finished site on your own domain.',
       },
     ],
   },
   about: {
     title: 'About me',
     photo: 'photo',
+    facts: [
+      { label: 'Languages', value: 'Czech, English' },
+      { label: 'Tech', value: 'Astro, TypeScript, Cloudflare' },
+      { label: 'Reply time', value: '[for example: within 2 working days]' },
+    ],
     text: '[Two or three sentences in your own words: what got you into websites, what you enjoy about them, and who you like working with.]',
   },
   contact: {
     title: 'Contact',
     lead: 'Tell me what you need and I will get back to you.',
     availability: '[For example: I am taking on new projects from January.]',
+    copy: 'Copy',
+    copied: 'Copied',
+    vcard: 'Save contact',
+    time: 'My local time is',
   },
   form: {
     name: 'Name',
@@ -237,6 +266,7 @@ const en: Dict = {
   },
   footer: {
     rights: 'František Lachman',
+    top: 'Back to top',
   },
 };
 

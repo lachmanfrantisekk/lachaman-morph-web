@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ContactForm from './ContactForm.astro';
 import { href } from '../lib/url';
-import { ui, homePath, type Lang } from '../i18n/ui';
+import { ui, homePath, contactEmail, type Lang } from '../i18n/ui';
 import { projects, projectPath } from '../data/projects';
 
 interface Props {
@@ -69,6 +69,7 @@ const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
             <div>
               <h3>{step.name}</h3>
               <p>{step.text}</p>
+              <p class="gives"><span>{t.process.gives}</span> {step.gives}</p>
             </div>
           </li>
         ))}
@@ -76,10 +77,20 @@ const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
     </section>
 
     <section id="o-mne" class="about" aria-labelledby="about-title">
-      <div class="avatar" aria-hidden="true">{t.about.photo}</div>
-      <div class="text">
-        <h2 class="label" id="about-title">{t.about.title}</h2>
-        <p>{t.about.text}</p>
+      <h2 class="label" id="about-title">{t.about.title}</h2>
+      <div class="about-main">
+        <div class="about-body">
+          <div class="avatar" aria-hidden="true">{t.about.photo}</div>
+          <p>{t.about.text}</p>
+        </div>
+        <dl class="facts">
+          {t.about.facts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
 
@@ -88,8 +99,51 @@ const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
         <h2 class="label" id="contact-title">{t.contact.title}</h2>
         <p class="lead">{t.contact.lead}</p>
         <p class="note">{t.contact.availability}</p>
+        <ul class="direct">
+          <li>
+            <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+            <button type="button" class="copy" data-copy={contactEmail} data-done={t.contact.copied} hidden>{t.contact.copy}</button>
+          </li>
+          <li><a href={href('frantisek-lachman.vcf')} download>{t.contact.vcard}</a></li>
+          <li class="localtime" data-localtime data-label={t.contact.time} hidden></li>
+        </ul>
       </div>
       <ContactForm lang={lang} />
     </section>
   </div>
 </Base>
+
+<script>
+  // Local time in Prague, shown next to the contact details
+  const timeEl = document.querySelector<HTMLElement>('[data-localtime]');
+  if (timeEl) {
+    const locale = document.documentElement.lang === 'en' ? 'en-GB' : 'cs-CZ';
+    const format = new Intl.DateTimeFormat(locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'Europe/Prague',
+    });
+    const tick = () => {
+      timeEl.textContent = `${timeEl.dataset.label} ${format.format(new Date())}`;
+      timeEl.hidden = false;
+    };
+    tick();
+    setInterval(tick, 30000);
+  }
+
+  // Copy-to-clipboard button; stays hidden when the browser cannot copy
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    if (!navigator.clipboard) return;
+    button.hidden = false;
+    const label = button.textContent ?? '';
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '');
+        button.textContent = button.dataset.done ?? label;
+        setTimeout(() => (button.textContent = label), 2000);
+      } catch {
+        /* copying is a convenience, the mailto link still works */
+      }
+    });
+  });
+</script>

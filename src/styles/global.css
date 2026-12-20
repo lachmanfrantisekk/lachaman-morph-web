@@ -129,6 +129,10 @@ textarea {
   top: 1rem;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 /* ---------- Layout ---------- */
 .wrap {
   width: 100%;
@@ -321,6 +325,7 @@ textarea {
 
 .hero h1 {
   max-width: 14em;
+  text-wrap: balance;
   font-size: clamp(2.125rem, 7vw, 2.875rem);
   font-weight: 800;
   line-height: 1.06;
@@ -408,6 +413,24 @@ textarea {
   box-shadow: var(--shs);
 }
 
+@media (hover: hover) {
+  .project-card {
+    transition: box-shadow 0.2s ease;
+  }
+
+  .project-card:hover {
+    box-shadow: var(--shi);
+  }
+
+  .project-card .arrow {
+    transition: transform 0.2s ease;
+  }
+
+  .project-card:hover .arrow {
+    transform: translateX(3px);
+  }
+}
+
 .thumb {
   display: flex;
   flex: none;
@@ -482,14 +505,58 @@ textarea {
   color: var(--mu);
 }
 
+.steps .gives {
+  margin-top: 0.375rem;
+  color: var(--ink);
+}
+
+.steps .gives span {
+  font-weight: 700;
+  color: var(--ac);
+}
+
 /* ---------- About ---------- */
 .about {
   display: flex;
-  align-items: center;
-  gap: 1.25rem;
+  flex-direction: column;
+  gap: 0.75rem;
   padding-top: 1.75rem;
   border-top: 1px solid var(--ln);
 }
+
+.about-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.about-body {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+/* Like the back of a business card */
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ln);
+  font-size: 0.875rem;
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: 6.75rem minmax(0, 1fr);
+  gap: 0 1rem;
+}
+
+.facts dt {
+  font-weight: 700;
+  color: var(--mu);
+}
+
 
 .avatar {
   display: flex;
@@ -503,12 +570,6 @@ textarea {
   box-shadow: var(--sho);
   font-size: 0.75rem;
   color: var(--mu);
-}
-
-.about .text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
 }
 
 /* ---------- Contact form ---------- */
@@ -526,6 +587,50 @@ textarea {
 .contact-head .note {
   font-size: 0.875rem;
   color: var(--mu);
+}
+
+.direct {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.direct li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.75rem;
+  min-height: 44px;
+  padding-block: 0.125rem;
+}
+
+.direct a {
+  text-decoration: underline;
+  text-decoration-color: var(--lb);
+  text-underline-offset: 0.25em;
+}
+
+.localtime {
+  color: var(--mu);
+}
+
+.copy {
+  min-height: 36px;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: var(--shs);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.copy:active {
+  box-shadow: var(--shi);
 }
 
 .form {
@@ -547,6 +652,11 @@ textarea {
   gap: 0.375rem;
   font-size: 0.8125rem;
   font-weight: 600;
+}
+
+/* In the vertical form the 14rem basis would set the height, not the width */
+.form > .field {
+  flex: none;
 }
 
 .field input,
@@ -700,4 +810,123 @@ textarea {
 
 .not-found p {
   color: var(--mu);
+}
+
+/* ---------- Desktop: use the full width ---------- */
+@media (min-width: 64rem) {
+  :root {
+    --gap-section: 6rem;
+  }
+
+  .wrap {
+    max-width: 72rem;
+    padding-inline: 2.5rem;
+  }
+
+  .page {
+    padding-top: 4.5rem;
+  }
+
+  .page-project {
+    max-width: 48rem;
+  }
+
+  /* Hero: big headline left, large soft disc right */
+  .hero {
+    align-items: center;
+    gap: 4rem;
+  }
+
+  .hero h1 {
+    max-width: 11em;
+    font-size: clamp(3rem, 5.4vw, 4.5rem);
+  }
+
+  .hero-lead {
+    max-width: 34rem;
+    font-size: 1.25rem;
+  }
+
+  .monogram {
+    width: 15rem;
+    height: 15rem;
+    margin-right: 2rem;
+    font-size: 4rem;
+  }
+
+  /* Sections: title in the left column, content on the right */
+  .page > section:not(.hero):not(.not-found) {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    column-gap: 3rem;
+    align-items: start;
+  }
+
+  .page > section > .label,
+  .page > section > .contact-head {
+    position: sticky;
+    top: 2rem;
+    padding-top: 0.25rem;
+  }
+
+  .contact-head {
+    padding-top: 0;
+  }
+
+  .about-main {
+    gap: 2.5rem;
+  }
+
+  .rows,
+  .project-list,
+  .steps {
+    margin-top: 0;
+  }
+
+  .rows li {
+    padding: 1.125rem 0;
+  }
+
+  .project-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+
+  .project-card {
+    padding: 1rem;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem 3rem;
+  }
+
+  .about {
+    padding-top: 3rem;
+  }
+
+  .about-body {
+    gap: 2rem;
+  }
+
+  .avatar {
+    width: 7rem;
+    height: 7rem;
+  }
+
+  .about-body p {
+    max-width: 38rem;
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+
+  .contact-head {
+    margin-bottom: 0;
+  }
+
+  .form {
+    max-width: 42rem;
+  }
 }
