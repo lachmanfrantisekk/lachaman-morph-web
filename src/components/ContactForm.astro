@@ -7,10 +7,13 @@ interface Props {
 
 const { lang } = Astro.props;
 const f = ui[lang].form;
+
+// Public Turnstile site key (safe to expose). Without it the widget is left out.
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY;
 ---
 
-<!-- The /api/contact endpoint is a Cloudflare Worker added in the next step.
-     Until it exists, the script below shows a fallback with the email address. -->
+<!-- Posts to the Cloudflare Worker in /worker. If the request fails for any reason,
+     the script below shows a fallback with the email address. -->
 <form
   class="form"
   method="post"
@@ -24,17 +27,17 @@ const f = ui[lang].form;
   <div class="field-row">
     <label class="field">
       <span>{f.name}</span>
-      <input type="text" name="name" autocomplete="name" required />
+      <input type="text" name="name" autocomplete="name" maxlength="100" required />
     </label>
     <label class="field">
       <span>{f.email}</span>
-      <input type="email" name="email" autocomplete="email" required />
+      <input type="email" name="email" autocomplete="email" maxlength="200" required />
     </label>
   </div>
 
   <label class="field">
     <span>{f.message}</span>
-    <textarea name="message" rows="4" required></textarea>
+    <textarea name="message" rows="4" maxlength="5000" required></textarea>
   </label>
 
   <input type="hidden" name="lang" value={lang} />
@@ -43,11 +46,15 @@ const f = ui[lang].form;
     <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
   </div>
 
+  {siteKey && <div class="cf-turnstile" data-sitekey={siteKey} data-language={lang} data-theme="auto"></div>}
+
   <div class="form-actions">
     <button type="submit" class="btn btn-primary">{f.send}</button>
     <p class="form-status" role="status" data-status></p>
   </div>
 </form>
+
+{siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 
 <script>
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
@@ -55,6 +62,27 @@ const f = ui[lang].form;
   if (form) {
     const status = form.querySelector<HTMLElement>('[data-status]');
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    // A Turnstile token works once, so the widget is reset after every attempt.
+    const resetWidget = (): void => {
+      (window as unknown as { turnstile?: { reset: () => void } }).turnstile?.reset();
+    };
+
+    const showError = (): void => {
+      if (!status) return;
+      const email = form.dataset.email ?? '';
+      const link = document.createElement('a');
+      link.href = `mailto:${email}`;
+      link.textContent = email;
+      status.className = 'form-status is-error';
+      status.textContent = `${form.dataset.error ?? ''} `;
+      status.append(link, '.');
+    };
+
+    // Visitors without JavaScript are sent back here by the Worker with ?sent=1 or ?error=1.
+    const params = new URLSearchParams(window.location.search);
+    if (status && params.get('sent') === '1') status.textContent = form.dataset.ok ?? '';
+    if (status && params.get('error') === '1') showError();
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -74,14 +102,9 @@ const f = ui[lang].form;
         form.reset();
         status.textContent = form.dataset.ok ?? '';
       } catch {
-        const email = form.dataset.email ?? '';
-        const link = document.createElement('a');
-        link.href = `mailto:${email}`;
-        link.textContent = email;
-        status.classList.add('is-error');
-        status.textContent = `${form.dataset.error ?? ''} `;
-        status.append(link, '.');
+        showError();
       } finally {
+        resetWidget();
         button.disabled = false;
       }
     });

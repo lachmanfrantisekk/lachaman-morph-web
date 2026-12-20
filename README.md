@@ -57,6 +57,8 @@ Set under **Settings > Secrets and variables > Actions > Variables**.
 
 ## Contact form
 
-The form in `src/components/ContactForm.astro` posts to `/api/contact`. That endpoint does not
-exist yet: it is a Cloudflare Worker (Turnstile spam check, message stored in D1, email
-notification) planned as the next step. Until then the form shows a fallback with the email address.
+The form in `src/components/ContactForm.astro` posts to `/api/contact`, a Cloudflare Worker in
+[`worker/`](worker/README.md): Turnstile spam check, message stored in D1, notification email to
+`hello@frantiseklachman.com`. Setup steps are in `worker/README.md`. Until the Worker is deployed
+(and on the github.io preview, where `/api/contact` does not exist) the form shows a fallback with
+the email address instead of failing silently.

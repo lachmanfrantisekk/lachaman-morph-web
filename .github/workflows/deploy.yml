@@ -32,12 +32,14 @@ jobs:
       #   SITE_URL        e.g. https://frantiseklachman.com   (default: the github.io preview)
       #   BASE_PATH       / on the custom domain               (default: /lachaman-morph-web)
       #   PUBLIC_NOINDEX  set to false at launch               (default: true, keeps search engines out)
+      #   PUBLIC_TURNSTILE_SITEKEY  public site key of the Turnstile widget (see worker/README.md)
       - name: Build
         run: npm run build
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://lachmanfrantisekk.github.io' }}
           BASE_PATH: ${{ vars.BASE_PATH || '/lachaman-morph-web' }}
           PUBLIC_NOINDEX: ${{ vars.PUBLIC_NOINDEX || 'true' }}
+          PUBLIC_TURNSTILE_SITEKEY: ${{ vars.PUBLIC_TURNSTILE_SITEKEY }}
 
       - uses: actions/upload-pages-artifact@v3
         with:
