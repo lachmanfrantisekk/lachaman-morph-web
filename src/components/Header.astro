@@ -47,4 +47,17 @@ const enPath = lang === 'en' ? path : altPath;
     update();
     window.addEventListener('scroll', update, { passive: true });
   }
+
+  // Thin reading-progress line at the very top
+  const bar = document.querySelector<HTMLElement>('.progress');
+  if (bar) {
+    const root = document.documentElement;
+    const setProgress = () => {
+      const max = root.scrollHeight - window.innerHeight;
+      bar.style.setProperty('--p', max > 0 ? String(Math.min(window.scrollY / max, 1)) : '0');
+    };
+    setProgress();
+    window.addEventListener('scroll', setProgress, { passive: true });
+    window.addEventListener('resize', setProgress);
+  }
 </script>

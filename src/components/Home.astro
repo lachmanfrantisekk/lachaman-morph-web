@@ -15,7 +15,7 @@ const path = homePath(lang);
 const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
 ---
 
-<Base lang={lang} title={t.meta.title} description={t.meta.description} path={path} altPath={altPath}>
+<Base lang={lang} title={t.meta.title} description={t.meta.description} path={path} altPath={altPath} intro>
   <div class="page">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-text">
@@ -23,7 +23,7 @@ const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
         <h1 id="hero-title">{t.hero.title}</h1>
         <p class="hero-lead">{t.hero.text}</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#kontakt">{t.hero.ctaContact}</a>
+          <a class="btn btn-primary" href="#kontakt" data-magnetic>{t.hero.ctaContact}</a>
           <a class="link-underline" href="#projekty">{t.hero.ctaProjects}</a>
         </div>
       </div>
@@ -110,7 +110,6 @@ const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
             <button type="button" class="copy" data-copy={contactEmail} data-done={t.contact.copied} hidden>{t.contact.copy}</button>
           </li>
           <li><a href={href('frantisek-lachman.vcf')} download>{t.contact.vcard}</a></li>
-          <li class="localtime" data-localtime data-label={t.contact.time} hidden></li>
         </ul>
         <ContactForm lang={lang} />
       </div>
@@ -119,23 +118,6 @@ const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
 </Base>
 
 <script>
-  // Local time in Prague, shown next to the contact details
-  const timeEl = document.querySelector<HTMLElement>('[data-localtime]');
-  if (timeEl) {
-    const locale = document.documentElement.lang === 'en' ? 'en-GB' : 'cs-CZ';
-    const format = new Intl.DateTimeFormat(locale, {
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: 'Europe/Prague',
-    });
-    const tick = () => {
-      timeEl.textContent = `${timeEl.dataset.label} ${format.format(new Date())}`;
-      timeEl.hidden = false;
-    };
-    tick();
-    setInterval(tick, 30000);
-  }
-
   // Copy-to-clipboard button; stays hidden when the browser cannot copy
   document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
     if (!navigator.clipboard) return;
@@ -223,6 +205,25 @@ const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
       });
     });
   }
+
+  // Primary hero button leans slightly towards the cursor
+  document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+    if (!window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+    el.addEventListener('pointermove', (event) => {
+      const box = el.getBoundingClientRect();
+      const x = Math.max(-1, Math.min(1, (event.clientX - box.left - box.width / 2) / (box.width / 2)));
+      const y = Math.max(-1, Math.min(1, (event.clientY - box.top - box.height / 2) / (box.height / 2)));
+      el.style.transform = `translate(${x * 5}px, ${y * 4}px)`;
+    });
+    el.addEventListener('pointerleave', () => {
+      el.style.transform = '';
+    });
+  });
+
+  // Small easter egg: the disc also flips light and dark mode
+  document.querySelector<HTMLElement>('.monogram')?.addEventListener('click', () => {
+    document.querySelector<HTMLButtonElement>('[data-theme-toggle]')?.click();
+  });
 
   // The soft shadow of the hero disc follows the cursor, like a light source
   const disc = document.querySelector<HTMLElement>('.monogram');
