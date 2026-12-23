@@ -1,8 +1,10 @@
 ---
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { href } from '../lib/url';
 import { ui, homePath, type Lang } from '../i18n/ui';
 import { projectPath, type Project } from '../data/projects';
+import { projectImages } from '../lib/projectImages';
 
 interface Props {
   lang: Lang;
@@ -15,6 +17,13 @@ const other: Lang = lang === 'cs' ? 'en' : 'cs';
 const path = projectPath(lang, project);
 const altPath = projectPath(other, project);
 const title = `${project.name[lang]}: ${t.siteName}`;
+
+const photos = await Promise.all(
+  projectImages(project.id).map(async (image) => ({
+    image,
+    large: await getImage({ src: image, width: 1600, format: 'webp' }),
+  })),
+);
 ---
 
 <Base lang={lang} title={title} description={project.summary[lang]} path={path} altPath={altPath}>
@@ -31,10 +40,30 @@ const title = `${project.name[lang]}: ${t.siteName}`;
       )}
     </header>
 
-    <div class="cover" aria-hidden="true">{t.projects.preview}</div>
+    {photos.length > 0 ? (
+      <section class="gallery" aria-label={t.project.gallery}>
+        <ul>
+          {photos.map(({ image, large }, index) => (
+            <li>
+              <a href={large.src} data-lightbox>
+                <Image
+                  src={image}
+                  widths={[360, 540, 720]}
+                  sizes="(min-width: 64rem) 15rem, 45vw"
+                  alt={`${project.name[lang]}: ${t.project.photo} ${index + 1}`}
+                  loading={index < 3 ? 'eager' : 'lazy'}
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ) : (
+      <div class="cover" aria-hidden="true">{t.projects.preview}</div>
+    )}
 
     <div class="project-body">
-      {t.project.sections.map((section) => (
+      {project.sections[lang].map((section) => (
         <section>
           <h2>{section.title}</h2>
           <p>{section.text}</p>
@@ -43,3 +72,29 @@ const title = `${project.name[lang]}: ${t.siteName}`;
     </div>
   </article>
 </Base>
+
+<dialog class="lightbox" aria-label={t.project.gallery}>
+  <button type="button" class="lightbox-close" aria-label={t.project.close}>×</button>
+  <img alt="" />
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox');
+  const big = dialog?.querySelector<HTMLImageElement>('img');
+  if (dialog && big) {
+    document.querySelectorAll<HTMLAnchorElement>('[data-lightbox]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        big.src = link.href;
+        big.alt = link.querySelector('img')?.alt ?? '';
+        dialog.showModal();
+      });
+    });
+    // Click on the dark backdrop or the close button closes it; Esc works natively
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog || (event.target as HTMLElement).closest('.lightbox-close')) {
+        dialog.close();
+      }
+    });
+  }
+</script>

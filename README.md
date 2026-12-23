@@ -60,3 +60,8 @@ Set under **Settings > Secrets and variables > Actions > Variables**.
 The form in `src/components/ContactForm.astro` posts to `/api/contact`. That endpoint does not
 exist yet: it is a Cloudflare Worker (Turnstile spam check, message stored in D1, email
 notification) planned as the next step. Until then the form shows a fallback with the email address.
+
+## Project photos
+Put the photos of a project into `src/assets/projects/<project id>/` (for example `src/assets/projects/pauladocce/1.jpg`).
+They are picked up automatically, sorted by file name, resized, shown as a gallery on the project page and the first one
+as the thumbnail on the home page. Project texts live in `src/data/projects.ts`.
