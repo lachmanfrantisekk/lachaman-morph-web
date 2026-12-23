@@ -3,7 +3,9 @@ import Base from '../layouts/Base.astro';
 import ContactForm from './ContactForm.astro';
 import { href } from '../lib/url';
 import { ui, homePath, contactEmail, type Lang } from '../i18n/ui';
+import { Image } from 'astro:assets';
 import { projects, projectPath } from '../data/projects';
+import { projectImages } from '../lib/projectImages';
 
 interface Props {
   lang: Lang;
@@ -51,7 +53,13 @@ const altPath = homePath(lang === 'cs' ? 'en' : 'cs');
         {projects.map((project) => (
           <li>
             <a class="project-card" href={href(projectPath(lang, project))}>
-              <span class="thumb" aria-hidden="true">{t.projects.preview}</span>
+              <span class="thumb" aria-hidden="true">
+                {projectImages(project.id)[0] ? (
+                  <Image src={projectImages(project.id)[0]} width={120} height={120} alt="" />
+                ) : (
+                  t.projects.preview
+                )}
+              </span>
               <div class="body">
                 <h3>{project.name[lang]}</h3>
                 <p>{project.summary[lang]}</p>

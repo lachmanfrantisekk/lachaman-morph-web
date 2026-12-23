@@ -111,24 +111,9 @@ const cs = {
   project: {
     back: 'Všechny projekty',
     visit: 'Otevřít web',
-    sections: [
-      {
-        title: 'Zadání',
-        text: '[Pro koho projekt vznikl a jaký problém řešil.]',
-      },
-      {
-        title: 'Co jsem udělal',
-        text: '[Co přesně jste navrhl a postavil, a proč právě takhle.]',
-      },
-      {
-        title: 'Výsledek',
-        text: '[Co se díky projektu změnilo. Pokud máte čísla, uveďte je.]',
-      },
-      {
-        title: 'Použité technologie',
-        text: '[Například: Astro, Cloudflare Workers.]',
-      },
-    ],
+    gallery: 'Galerie',
+    photo: 'fotografie',
+    close: 'Zavřít',
   },
   notFound: {
     title: 'Tuhle stránku jsem nenašel.',
@@ -242,24 +227,9 @@ const en: Dict = {
   project: {
     back: 'All projects',
     visit: 'Visit the site',
-    sections: [
-      {
-        title: 'The brief',
-        text: '[Who the project was for and what problem it solved.]',
-      },
-      {
-        title: 'What I did',
-        text: '[What exactly you designed and built, and why you did it this way.]',
-      },
-      {
-        title: 'Result',
-        text: '[What changed because of the project. Include numbers if you have them.]',
-      },
-      {
-        title: 'Built with',
-        text: '[For example: Astro, Cloudflare Workers.]',
-      },
-    ],
+    gallery: 'Gallery',
+    photo: 'photo',
+    close: 'Close',
   },
   notFound: {
     title: "I couldn't find that page.",
