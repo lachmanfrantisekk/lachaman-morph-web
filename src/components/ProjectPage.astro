@@ -21,7 +21,7 @@ const title = `${project.name[lang]}: ${t.siteName}`;
 const photos = await Promise.all(
   projectImages(project.id).map(async (image) => ({
     image,
-    large: await getImage({ src: image, width: 1600, format: 'webp' }),
+    large: await getImage({ src: image, width: 2000, format: 'webp' }),
   })),
 );
 ---
@@ -48,9 +48,9 @@ const photos = await Promise.all(
               <a href={large.src} data-lightbox>
                 <Image
                   src={image}
-                  widths={[360, 540, 720]}
-                  sizes="(min-width: 64rem) 15rem, 45vw"
-                  alt={`${project.name[lang]}: ${t.project.photo} ${index + 1}`}
+                  widths={[480, 720, 960, 1440]}
+                  sizes={index === 0 ? '(min-width: 64rem) 58rem, 92vw' : '(min-width: 64rem) 29rem, (min-width: 40rem) 46vw, 92vw'}
+                  alt={project.imageAlts?.[lang][index] ?? `${project.name[lang]}: ${t.project.photo} ${index + 1}`}
                   loading={index < 3 ? 'eager' : 'lazy'}
                 />
               </a>

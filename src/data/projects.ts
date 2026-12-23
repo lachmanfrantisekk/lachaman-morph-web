@@ -17,6 +17,8 @@ export interface Project {
   url?: string;
   /** Text of the project page. Text in [square brackets] is still a placeholder. */
   sections: Record<Lang, ProjectSection[]>;
+  /** Alt text of the images in src/assets/projects/<id>/, in file-name order. */
+  imageAlts?: Record<Lang, string[]>;
 }
 
 export const projects: Project[] = [
@@ -25,45 +27,61 @@ export const projects: Project[] = [
     slug: { cs: 'pauladocce', en: 'pauladocce' },
     name: { cs: 'Kadeřnictví Paula Docce', en: 'Paula Docce hair salon' },
     summary: {
-      cs: 'Nový web pro malé kadeřnictví v Boskovicích. Nahradil starý web na Joomle.',
-      en: 'A new website for a small hair salon in Boskovice, replacing an old Joomla site.',
+      cs: 'Nový web pro malé kadeřnictví v Boskovicích s vlastní administrací ceníku. Nahradil pomalý web na Joomle.',
+      en: 'A new website for a small hair salon in Boskovice, with its own price list admin. It replaced a slow Joomla site.',
     },
     url: 'https://pauladocce.cz',
+    imageAlts: {
+      cs: [
+        'Úvodní část webu: nadpis, krátký úvod a tlačítka pro objednání, na pozadí ilustrace s listy a kadeřnickými nástroji',
+        'Sekce s recenzemi z Google s hodnocením 5,0',
+        'Galerie s ukázkami účesů',
+        'Kontakt s telefonem, e-mailem, adresou a mapou',
+        'Administrace, ve které majitelka upravuje ceník',
+      ],
+      en: [
+        'The top of the site: headline, short intro and booking buttons over an illustration of leaves and hairdressing tools',
+        'Section with Google reviews and a 5.0 rating',
+        'Gallery with examples of hairstyles',
+        'Contact section with phone, e-mail, address and a map',
+        'The admin where the owner edits the price list',
+      ],
+    },
     sections: {
       cs: [
         {
           title: 'Zadání',
-          text: 'Kadeřnictví Paula Docce v Boskovicích mělo starý web na Joomle, který nebyl dobrý. [Doplňte, co konkrétně nefungovalo: například pomalé načítání, nepřehlednost nebo špatné zobrazení v mobilu.] Salon potřeboval web, který působí stejně jako on sám: malý, útulný a osobní.',
+          text: 'Kadeřnictví Paula Docce v Boskovicích mělo starý web na Joomle. Byl pomalý, nevypadal dobře a chyběl na něm ceník. Salon přitom potřeboval web, který působí stejně jako on sám: malý, útulný a osobní. A hlavně takový, na kterém zákazník rychle najde, co potřebuje.',
         },
         {
           title: 'Co jsem udělal',
-          text: 'Postavil jsem nový web od základu. Je to jedna přehledná stránka: o salonu, ceník, galerie účesů, recenze z Google a kontakt s mapou. Zákazník hned vidí, kdo se o něj postará, co salon nabízí a jak se objednat. Vzhled je minimalistický a teplý, aby odpovídal atmosféře salonu.',
+          text: 'Postavil jsem nový web od základu. Je to jedna přehledná stránka: o salonu, ceník, galerie prací, recenze z Google a kontakt s mapou. Vzhled stojí na klidných zelených tónech a ilustraci z přírody, která ladí s důrazem salonu na šetrnou péči o vlasy. Ceník, který na starém webu chyběl, je teď jeho součástí. Aby ho majitelka nemusela nikomu posílat k úpravě, vytvořil jsem jí jednoduchou administraci. Upravuje v ní služby, ceny i pořadí položek a změny se projeví na webu.',
         },
         {
           title: 'Výsledek',
-          text: '[Co se po spuštění změnilo. Například rychlost načítání, počet telefonátů nebo reakce majitelky. Uveďte jen to, co víte jistě.]',
+          text: 'Pomalý web na Joomle nahradil rychlý statický web s přehledným ceníkem. Paula si ho aktualizuje sama a zákazníci najdou na jednom místě, co salon nabízí, kolik to stojí a jak se objednat.',
         },
         {
           title: 'Použité technologie',
-          text: '[Doplňte technologie, na kterých web běží.]',
+          text: 'Web běží na GitHub Pages, doména je u Webglobe a před webem stojí Cloudflare. Ceník se ukládá jako JSON v GitHubu a upravuje se přes vlastní administraci.',
         },
       ],
       en: [
         {
           title: 'The brief',
-          text: 'Paula Docce hair salon in Boskovice had an old website built on Joomla, and it was not good. [Say what exactly did not work, for example slow loading, a confusing structure or a poor mobile layout.] The salon needed a site that feels like the salon itself: small, cosy and personal.',
+          text: 'Paula Docce hair salon in Boskovice had an old Joomla website. It was slow, it did not look good and it had no price list. The salon needed a site that feels like the salon itself: small, cosy and personal. And above all one where customers quickly find what they need.',
         },
         {
           title: 'What I did',
-          text: 'I built a new website from scratch. It is one clear page: about the salon, prices, a gallery of hairstyles, Google reviews and contact details with a map. Visitors see right away who will look after them, what the salon offers and how to book. The look is minimal and warm, to match the feel of the salon.',
+          text: 'I built a new website from scratch. It is one clear page: about the salon, prices, a gallery of work, Google reviews and contact details with a map. The look is based on calm green tones and a nature illustration that matches the salon\'s focus on gentle hair care. The price list, which the old site lacked, is now part of it. So the owner would not have to send it to anyone for changes, I built her a simple admin. In it she edits services, prices and the order of items, and the changes show up on the site.',
         },
         {
           title: 'Result',
-          text: '[What changed after launch. For example loading speed, number of phone calls or the owner\'s reaction. Only include what you know for sure.]',
+          text: 'A fast static site with a clear price list replaced the slow Joomla one. Paula updates it herself, and customers find in one place what the salon offers, what it costs and how to book.',
         },
         {
           title: 'Built with',
-          text: '[Add the technology the site runs on.]',
+          text: 'The site runs on GitHub Pages, the domain is with Webglobe and Cloudflare sits in front of the site. The price list is stored as JSON in GitHub and edited through a custom admin.',
         },
       ],
     },
