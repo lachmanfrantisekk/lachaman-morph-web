@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "frantiseklachman-contact",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-06-01",
+
+  // Runs on the same domain as the site, so the form needs no CORS.
+  // Requires the DNS records for frantiseklachman.com to be proxied (orange cloud).
+  "routes": [{ "pattern": "frantiseklachman.com/api/contact", "zone_name": "frantiseklachman.com" }],
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "frantiseklachman-contact",
+      // Run `npx wrangler d1 create frantiseklachman-contact` and paste the id it prints here.
+      "database_id": "REPLACE_WITH_DATABASE_ID"
+    }
+  ],
+
+  // Cloudflare Email Service. The sender domain must be onboarded for Email Sending.
+  "send_email": [{ "name": "EMAIL" }],
+
+  "vars": {
+    "NOTIFY_TO": "hello@frantiseklachman.com",
+    "NOTIFY_FROM": "web@frantiseklachman.com",
+    "ALLOWED_ORIGINS": "https://frantiseklachman.com,https://www.frantiseklachman.com"
+  }
+
+  // Secret, set with `npx wrangler secret put TURNSTILE_SECRET_KEY`:
+  //   TURNSTILE_SECRET_KEY
+}
